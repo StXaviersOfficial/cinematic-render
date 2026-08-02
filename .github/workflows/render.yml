@@ -5,19 +5,16 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
+      - name: Install Blender 4.2
         run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y -qq blender
-          blender --version
-      - name: Render frames 1-120
+          wget -q https://download.blender.org/release/Blender4.2/blender-4.2.0-linux-x64.tar.xz
+          tar xf blender-4.2.0-linux-x64.tar.xz
+          echo "$(pwd)/blender-4.2.0-linux-x64" >> $GITHUB_PATH
+      - name: Render
         run: |
-          blender --background scene.blend --render-frame 1..120 --render-output ./renders/frame_ --render-format PNG
-      - name: Render frames 121-240
-        run: |
-          blender --background scene.blend --render-frame 121..240 --render-output ./renders/frame_ --render-format PNG
+          blender-4.2.0-linux-x64/blender --background scene.blend --render-output ./renders/frame_ --render-format PNG --render-frame 1..240
       - name: Upload frames
         uses: actions/upload-artifact@v4
         with:
-          name: cinematic-frames
+          name: cinematic-frames-1080p
           path: renders/*.png
